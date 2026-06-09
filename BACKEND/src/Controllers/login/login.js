@@ -15,10 +15,10 @@ async function handler(req, res, next) {
         usuario: response.usuario,
       });
     } else {
+      // Usar el failure_code y failure_message del repositorio
       res.status(response.failure_code || 401).json({
         status: response.status,
-        message: response.failure_message || 'Usuario o contraseña incorrectos.',
-
+        failure_message: response.failure_message || 'Usuario o contraseña incorrectos.',
       });
     }
   } catch (error) {

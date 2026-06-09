@@ -49,6 +49,11 @@ export default function useLogin() {
     });
 
     const data = await res.json();
+    
+    // Debug: Verificar qué datos llegan del backend
+    console.log('Respuesta del backend:', data);
+    console.log('Status HTTP:', res.status);
+    console.log('failure_message:', data.failure_message);
 
     if (data.failure_message) {
       Swal.fire({

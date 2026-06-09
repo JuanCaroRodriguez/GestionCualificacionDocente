@@ -213,9 +213,18 @@ const repo = {
     }
   },
 
-  listar: async () => {
+  listar: async (filtros = {}) => {
     try {
+      const { id_empresa } = filtros;
+      
+      // Construir where clause dinámicamente
+      const whereClause = {};
+      if (id_empresa) {
+        whereClause.id_empresa = id_empresa;
+      }
+
       const usuarios = await Usuario.findAll({
+        where: Object.keys(whereClause).length > 0 ? whereClause : undefined,
         include: {
           model: Rol,
           attributes: ['nombre']

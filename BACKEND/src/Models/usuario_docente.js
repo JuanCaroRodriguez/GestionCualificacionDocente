@@ -12,6 +12,14 @@ const Usuario_Docente = sequelize.define('Usuario_Docente', {
     type: DataTypes.BIGINT,
     allowNull: false,
     primaryKey: true
+  },
+  id_empresa: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: 'empresa',
+      key: 'id_empresa'
+    }
   }
 }, {
   tableName: 'Usuarios_Docentes',

@@ -1,16 +1,29 @@
 const constants = require('../../../constants');
 const jwt = require("jsonwebtoken");
 const bcrypt = require('bcrypt');
-const { Usuario, Rol } = require('../../Models'); // Usa el index que define las asociaciones
+const { Usuario, Rol, Empresa } = require('../../Models'); // Usa el index que define las asociaciones
 
 
 const login = {
   loginInfo: async ({ Login, Clave }) => {
     try {
-      // Buscar usuario por nombre_usuario
+      // Buscar usuario por nombre_usuario con empresa asociada
       const user = await Usuario.findOne({
-        where: { nombre_usuario: Login }, include: {
-          model: Rol, attributes: ['nombre'],
+        where: { nombre_usuario: Login }, 
+        include: [
+          {
+            model: Rol, 
+            attributes: ['nombre'],
+          },
+          {
+            model: Empresa,
+            as: 'Empresa',
+            attributes: ['url_logo', 'colores_empresa', 'estado_activo'],
+            required: false // LEFT JOIN para permitir usuarios sin empresa
+          }
+        ],
+        attributes: {
+          include: ['id_empresa']
         }
       });
 
@@ -37,6 +50,27 @@ const login = {
 
       }
 
+      // Extraer datos de empresa antes de la validación
+      const { contraseña, Rol: rolData, Empresa: empresaData, ...userSinPassword } = user.toJSON();
+      
+      // Debug: Verificar datos de empresa
+      console.log('Datos de empresa:', empresaData);
+      console.log('Estado activo:', empresaData?.estado_activo);
+
+      // Validar que la empresa esté activa
+      if (empresaData && empresaData.estado_activo === false) {
+        console.log('Empresa inactiva detectada, bloqueando login');
+        const response = {
+          status: 'error',
+          usuario: null,
+          token: null,
+          failure_code: 403,
+          failure_message: "Su empresa se encuentra inactiva. Por favor, contacte al administrador."
+        };
+        console.log('Respuesta de empresa inactiva:', response);
+        return response;
+      }
+
       // Generar token JWT
       const token = jwt.sign(
         {
@@ -47,13 +81,13 @@ const login = {
         constants.TOKEN_SECRET,
         { expiresIn: "2h" }
       );
-      const { contraseña, Rol: rolData, ...userSinPassword } = user.toJSON();
 
       return {
         status: constants.SUCCEEDED_MESSAGE,
         usuario: {
           ...userSinPassword,
-          rol_nombre: rolData?.nombre || null
+          rol_nombre: rolData?.nombre || null,
+          url_logo: empresaData?.url_logo || null
         },
         token,
         failure_code: null,

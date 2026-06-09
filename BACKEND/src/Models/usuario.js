@@ -29,6 +29,14 @@ const Usuario = sequelize.define('Usuario', {
     type: DataTypes.INTEGER,
     allowNull: false
   },
+  id_empresa: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: 'empresa',
+      key: 'id_empresa'
+    }
+  },
   
 }, {
   tableName: 'Usuario',

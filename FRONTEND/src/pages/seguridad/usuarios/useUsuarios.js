@@ -83,7 +83,19 @@ export const useUsuarios = () => {
     try {
       setLoading(true);
 
-      const response = await fetch(`${gsUrlApi}/usuarios/listar`, {
+      // Obtener id_empresa del usuario logueado
+      const usuarioActual = JSON.parse(localStorage.getItem("Usuario"));
+      const idUsuarioActual = usuarioActual?.id_usuario;
+      const idEmpresa = usuarioActual?.id_empresa;
+      const rol_nombre = usuarioActual?.rol_nombre;
+
+      // Construir URL con parámetro id_empresa si existe y no es Master
+      let url = `${gsUrlApi}/usuarios/listar`;
+      if (idEmpresa && rol_nombre !== 'Master') {
+        url += `?id_empresa=${idEmpresa}`;
+      }
+
+      const response = await fetch(url, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -95,9 +107,6 @@ export const useUsuarios = () => {
       if (!response.ok) {
         throw new Error(data.error?.message || "Error al obtener usuarios");
       }
-
-      const usuarioActual = JSON.parse(localStorage.getItem("Usuario"));
-      const idUsuarioActual = usuarioActual?.id_usuario;
 
       const usuariosFiltrados = (data.usuarios || []).filter(
         (u) => u.id_usuario !== idUsuarioActual

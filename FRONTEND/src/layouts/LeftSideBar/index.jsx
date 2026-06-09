@@ -11,6 +11,7 @@ import AppMenu from "./AppMenu";
 import { changeHTMLAttribute, getMenuItems } from "@src/helpers/menu";
 import { useLayoutContext } from "@src/states";
 import { useViewPort } from "@src/hooks";
+import useThemeColors from "@src/hooks/useThemeColors";
 import { useEffect } from "react";
 
 /* Sidemenu content */
@@ -38,7 +39,23 @@ const LeftSideBarMenu = () => {
   const {
     settings
   } = useLayoutContext();
-  return <LeftSideBarWrapper settings={settings} className="app-menu-do-not-remove" >
+  const { getColor } = useThemeColors();
+  const currentTheme = settings.sidenav.theme;
+  
+  return <div 
+    className="app-menu-do-not-remove" 
+    style={{
+      backgroundColor: getColor('sidebar', currentTheme),
+      width: 240,
+      minWidth: 240,
+      height: "100vh",
+      position: "sticky",
+      top: 0,
+      overflow: "hidden",
+      marginInlineStart: !settings.sidenav.showMobileMenu ? -240 : 0,
+      transition: "0.6s margin",
+    }}
+  >
       <LogoBox backgroundColor />
       <SimpleBar style={{
       height: "calc(100% - 70px)"
@@ -46,7 +63,7 @@ const LeftSideBarMenu = () => {
     }}>
         <SideBarContent />
       </SimpleBar>
-    </LeftSideBarWrapper>;
+    </div>;
 };
 const LeftSideBar = () => {
   const {

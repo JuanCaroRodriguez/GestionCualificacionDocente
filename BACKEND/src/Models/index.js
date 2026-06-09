@@ -42,13 +42,20 @@ const {
   Doctorado,
   Incentivo,
   DocenteIncentivo,
-  ReporteIncentivo
+  ReporteIncentivo,
+  Empresa
 } = db;
 
 // Relaciones
 if (Usuario && Rol) {
   Usuario.belongsTo(Rol, { foreignKey: 'id_rol' });
   Rol.hasMany(Usuario, { foreignKey: 'id_rol' });
+}
+
+// Usuario ↔ Empresa
+if (Usuario && Empresa) {
+  Usuario.belongsTo(Empresa, { foreignKey: 'id_empresa', as: 'Empresa' });
+  Empresa.hasMany(Usuario, { foreignKey: 'id_empresa' });
 }
 
 if (Rol_Interface && Rol && Interface) {

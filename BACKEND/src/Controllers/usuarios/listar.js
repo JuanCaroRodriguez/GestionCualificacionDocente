@@ -3,12 +3,19 @@ const constants = require('../../../constants');
 
 async function handler(req, res, next) {
   try {
-    const response = await usuariosRepository.listar();
+    // Extraer filtros de query parameters
+    const filtros = {};
+    if (req.query.id_empresa) {
+      filtros.id_empresa = parseInt(req.query.id_empresa);
+    }
+
+    const response = await usuariosRepository.listar(filtros);
 
     if (response.usuarios) {
       res.status(200).json({
         status: response.status,
-        usuarios: response.usuarios
+        usuarios: response.usuarios,
+        filtros_aplicados: Object.keys(filtros).length > 0 ? filtros : null
       });
     } else {
       res.status(response.failure_code || 500).json({

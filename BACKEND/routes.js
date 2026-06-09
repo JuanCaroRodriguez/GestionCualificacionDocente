@@ -35,6 +35,9 @@ const rutas = () => {
   //Usuario Docente
   const usuarioDocenteController = require('./src/Controllers/usuario_docente');
 
+  //Empresa
+  const empresaController = require('./src/Controllers/empresa');
+
   //---------------------------------------Rutas---------------------------------------
 
   // Ruta base
@@ -65,7 +68,7 @@ const rutas = () => {
   router.post("/formacion/cargaMasiva",formacionesController.cargarFormacionesMasivo);
 
   //Roles
-  router.post('/roles/:idRol/interfaces', verifyToken, rolesInterfacesController.guardar);
+  router.post('/roles/:idRol/interfaces', rolesInterfacesController.guardar);
   router.get('/roles/:idRol/interfaces', verifyToken, rolesInterfacesController.buscar);
   router.get("/roles", verifyToken, rolesInterfacesController.listar);
 
@@ -110,6 +113,14 @@ const rutas = () => {
 
   // Usuario Docente
   router.get('/usuarioDocente/listar',  usuarioDocenteController.listarDetalle);
+
+  // Empresa
+  router.get('/empresa/listar', verifyToken, empresaController.listar);
+  router.post('/empresa/insertar', empresaController.insertar);
+  router.put('/empresa/actualizar/:id', verifyToken, empresaController.actualizar);
+  router.delete('/empresa/eliminar/:id', verifyToken, empresaController.eliminar);
+  router.get('/empresa/buscar/:id', verifyToken, empresaController.buscarPorId);
+  router.get('/empresa/configuraciones/:id_empresa', verifyToken, empresaController.configuraciones);
   
   return router;
 };

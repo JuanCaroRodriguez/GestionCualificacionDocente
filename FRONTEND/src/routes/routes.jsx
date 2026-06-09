@@ -36,6 +36,8 @@ const privateRoutes = [
   { path: "/misCualificaciones", ...lazyLoad(() => import("../pages/misCualificaciones")) },
   { path: "/GestionIncentivos", ...lazyLoad(() => import("../pages/gestionIncentivos")) },
   { path: "/misIncentivos", ...lazyLoad(() => import("../pages/misIncentivos")) },
+  { path: "/seguridad/empresas", ...lazyLoad(() => import("../pages/seguridad/empresas")) },
+  { path: "/miEmpresa", ...lazyLoad(() => import("../pages/miEmpresa")) },
 ];
 
 // Exporta todas juntas
